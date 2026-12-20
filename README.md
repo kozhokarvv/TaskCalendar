@@ -1,52 +1,120 @@
-# TaskCalendar
+# 📅 TaskCalendar
 
-Учебный Android-проект: приложение для управления задачами.  
-Этап 1 — настройка окружения, структура проекта, основы Kotlin и жизненный цикл Activity.
+Учебный Android-проект: приложение-планировщик задач с календарём, локальной базой данных и напоминаниями.
+
+**Пакет:** `ru.tksu.taskcalendar`  
+**Минимальный SDK:** API 24  
+**Архитектура:** MVVM (UI → ViewModel → Repository → Room)  
+**Язык:** Kotlin + XML-разметка
+
+---
 
 ## 📱 О проекте
 
-Приложение отображает главный экран со статичным списком из трёх задач-заглушек.  
-Данные прописаны прямо в коде и в ресурсах — базы данных на этом этапе нет.
+TaskCalendar позволяет:
+- выбирать день в календарной сетке месяца и видеть задачи именно на этот день;
+- создавать, редактировать и удалять задачи;
+- отмечать задачи выполненными чекбоксом;
+- получать локальные напоминания в заданное время;
+- хранить все данные локально в SQLite через Room.
 
-- **Язык:** Kotlin
-- **Минимальный SDK:** API 24
-- **Тип проекта:** Empty Views Activity (классическая XML-разметка)
-- **Пакет:** `ru.tksu.taskcalendar`
+---
 
-## 🛠️ Используемые технологии
+## 🛠 Используемые технологии
 
-- Android Studio
-- Kotlin
-- XML-разметка (`ConstraintLayout`)
-- Gradle (Kotlin DSL)
+- Android Studio, Gradle (Kotlin DSL)
+- Kotlin, Coroutines (`viewModelScope`, `lifecycleScope`)
+- XML-разметка, Material Components
+- RecyclerView, CardView, GridLayoutManager
+- Room 2.8.4 + KSP
+- Lifecycle ViewModel, LiveData, `switchMap`
+- AlarmManager, NotificationChannel, BroadcastReceiver
 - Git / GitHub
 
-## 📂 Структура проекта
+---
+
+## 🧭 Кратко по этапам
+
+| Этап | Что реализовано |
+|---|---|
+| **1. Инициализация** | Проект, пакет `ru.tksu.taskcalendar`, структура, жизненный цикл Activity, логирование |
+| **2. Список задач** | RecyclerView, CardView, ViewHolder, FAB, Intent-переходы |
+| **3. Room** | `@Entity Task`, `TaskDao`, `AppDatabase`, `suspend`-запросы, сид и проверка в Logcat |
+| **4. MVVM** | `TaskRepository`, `TaskViewModel`, `LiveData`, автообновление, переживание поворота |
+| **5. Форма CRUD** | `AddEditTaskActivity`, `TextInputLayout`, `DatePickerDialog`, `TimePickerDialog`, валидация, свайп-удаление |
+| **6. Календарь** | Свой календарь на `GridLayoutManager(7)`, точки дней с задачами, список выбранного дня, FAB с датой |
+| **7. Напоминания** | `AlarmManager`, `NotificationChannel`, `TaskReminderReceiver`, `POST_NOTIFICATIONS` |
+| **8. Финал** | Чекбокс «выполнено», заглушка пустого дня, `BootReceiver`, граничные случаи, README |
+
+---
+
+## 📂 Структура проекта (основное)
+```text
+app/src/main/
+├── java/ru/tksu/taskcalendar/
+│   ├── MainActivity.kt
+│   ├── AddEditTaskActivity.kt
+│   ├── Task.kt
+│   ├── TaskDao.kt
+│   ├── AppDatabase.kt
+│   ├── TaskRepository.kt
+│   ├── TaskViewModel.kt
+│   ├── TaskAdapter.kt
+│   ├── CalendarAdapter.kt
+│   ├── CalendarDay.kt
+│   ├── DateUtils.kt
+│   ├── NotificationHelper.kt
+│   ├── TaskReminderReceiver.kt
+│   ├── ReminderScheduler.kt
+│   ├── TaskCalendarApp.kt
+│   └── BootReceiver.kt
+├── res/
+│   ├── layout/
+│   ├── drawable/
+│   ├── values/
+│   └── mipmap/
+└── AndroidManifest.xml
+```
+---
+
+## 🏗 Архитектура
 
 ```text
-app/
-├── src/main/
-│   ├── java/ru/tksu/taskcalendar/
-│   │   └── MainActivity.kt          # Главный экран, жизненный цикл Activity
-│   ├── res/
-│   │   ├── layout/
-│   │   │   └── activity_main.xml    # Разметка главного экрана
-│   │   ├── values/
-│   │   │   ├── strings.xml          # Все строки интерфейса
-│   │   │   ├── colors.xml           # Цвета
-│   │   │   └── themes.xml           # Тема приложения
-│   │   ├── drawable/                # Изображения и shape-ресурсы
-│   │   └── mipmap/                  # Иконки приложения
-│   └── AndroidManifest.xml          # Манифест приложения
-└── build.gradle.kts                 # Файл сборки модуля
+UI (MainActivity, AddEditTaskActivity, Adapter)
+        ↓ observe LiveData / by viewModels()
+TaskViewModel (tasks, selectedDate, viewModelScope)
+        ↓
+TaskRepository (единая точка доступа)
+        ↓
+TaskDao (@Dao) → AppDatabase (Room) → SQLite (task_calendar.db)
 ```
+---
 
-## ✅ Что реализовано на этапе 1
+## ✅ Что реализовано
 
-- ☑ Настроено окружение: Android Studio, SDK, эмулятор (AVD).
-- ☑ Создан проект «Empty Views Activity» на Kotlin с пакетом ru.university.taskcalendar.
-- ☑ Изучена структура Android-проекта.
-- ☑ Реализован главный экран со статичным списком из 3 задач-заглушек на ConstraintLayout.
-- ☑ Все тексты вынесены в strings.xml.
-- ☑ В MainActivity.kt переопределены все 6 методов жизненного цикла с логированием в Logcat.
-- ☑ Изучены val / var и Null Safety в Kotlin.
+☑ Календарная сетка месяца с переключением месяцев и точками на днях с задачами.
+
+☑ Список задач выбранного дня через RecyclerView.
+
+☑ Создание задачи с выбором даты и времени.
+
+☑ Редактирование существующей задачи через ту же форму.
+
+☑ Валидация: задача без названия не сохраняется.
+
+☑ Чекбокс «выполнено» в карточке и в форме.
+
+☑ Удаление свайпом с подтверждением.
+
+☑ Локальное хранение в Room.
+
+☑ Напоминания через AlarmManager + BroadcastReceiver.
+
+☑ Запрос разрешения POST_NOTIFICATIONS на Android 13+.
+
+☑ Восстановление напоминаний после перезагрузки устройства.
+
+☑ Заглушка «На этот день задач нет».
+
+---
+
