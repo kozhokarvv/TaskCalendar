@@ -79,6 +79,9 @@ app/src/main/
 
 ## 🏗 Архитектура
 
+<img width="751" height="967" alt="Архитектура мобилки drawio" src="https://github.com/user-attachments/assets/e45f81ee-fbbd-4dad-af4b-53ce2da33ad8" />
+
+
 ```text
 UI (MainActivity, AddEditTaskActivity, Adapter)
         ↓ observe LiveData / by viewModels()
